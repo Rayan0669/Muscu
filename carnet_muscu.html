@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mon Carnet Muscu</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-elevated: #222630;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+      line-height: 1.4;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.96);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      padding: 14px 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .session-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .session-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .session-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-pill.done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .exercise-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .exercise-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .exo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .exo-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .exo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--card-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge.rest {
+      color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+      cursor: pointer;
+    }
+
+    .exo-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    .sets-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .sets-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+      padding-bottom: 6px;
+    }
+
+    .sets-table td {
+      padding: 5px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .set-num {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      width: 36px;
+    }
+
+    .input-box {
+      width: 100%;
+      max-width: 82px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 4px;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent);
+    }
+
+    .check-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--card-elevated);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-wrap.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .check-wrap svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .check-wrap.checked svg {
+      opacity: 1;
+    }
+
+    tr.row-done td .input-box {
+      opacity: 0.65;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    /* Cardio block */
+    .cardio-card {
+      background: linear-gradient(135deg, #181b22 0%, #1d2432 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Sticky Rest Timer Bar */
+    .timer-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 572px;
+      background: #1e222d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 60;
+    }
+
+    .timer-bar.running {
+      border-color: var(--accent);
+    }
+
+    .timer-bar.finished {
+      border-color: var(--success);
+      background: #142822;
+    }
+
+    .timer-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timer-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-display {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .timer-btn {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .timer-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 360px;
+      width: 100%;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Upper / Lower • 4J</h1>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="openResetModal()">Nouvelle séance</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-session="upperA" onclick="switchSession('upperA')">Upper A</button>
+    <button class="tab-btn" data-session="lowerA" onclick="switchSession('lowerA')">Lower A</button>
+    <button class="tab-btn" data-session="upperB" onclick="switchSession('upperB')">Upper B</button>
+    <button class="tab-btn" data-session="lowerB" onclick="switchSession('lowerB')">Lower B</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="timer-bar" id="timerBar">
+  <div class="timer-left">
+    <span class="timer-label" id="timerLabel">Chrono repos</span>
+    <span class="timer-display" id="timerDisplay">01:30</span>
+  </div>
+  <div class="timer-controls">
+    <button class="timer-btn" onclick="adjustTimer(-15)">-15s</button>
+    <button class="timer-btn" onclick="adjustTimer(15)">+15s</button>
+    <button class="timer-btn primary" id="timerToggleBtn" onclick="toggleTimer()">Start</button>
+    <button class="timer-btn" onclick="resetTimer()">Reset</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal">
+    <h3>Décocher les séries ?</h3>
+    <p>Toutes les cases cochées de cette séance seront réinitialisées pour ton prochain entraînement. Tes charges (kg) et répétitions restent enregistrées.</p>
+    <div class="modal-actions">
+      <button class="timer-btn" onclick="closeResetModal()">Annuler</button>
+      <button class="timer-btn primary" onclick="confirmResetSession()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PROGRAM = {
+    upperA: {
+      title: "Séance 1 — Upper A",
+      subtitle: "Force & Haut du corps • ~1h00",
+      exercises: [
+        {
+          id: "ua_1",
+          name: "Développé couché machine convergente",
+          targetReps: "6–8 reps",
+          restSec: 150,
+          restLabel: "2 min 30",
+          sets: 4,
+          note: "Montée explosive, descente contrôlée. +2,5 kg dès que 4×8 validé."
+        },
+        {
+          id: "ua_2",
+          name: "Tirage vertical poulie haute (Lat Pulldown)",
+          targetReps: "8–10 reps",
+          restSec: 120,
+          restLabel: "2 min 00",
+          sets: 4,
+          note: "Tire les coudes vers les hanches, poitrine sortie."
+        },
+        {
+          id: "ua_3",
+          name: "Développé incliné haltères",
+          targetReps: "8–10 reps",
+          restSec: 120,
+          restLabel: "2 min 00",
+          sets: 3,
+          note: "Banc réglé à 30° max."
+        },
+        {
+          id: "ua_4",
+          name: "Rowing assis à la poulie (Seated Row)",
+          targetReps: "10–12 reps",
+          restSec: 90,
+          restLabel: "1 min 30",
+          sets: 3,
+          note: "Micro-pause de 1s en contraction contre le sternum."
+        },
+        {
+          id: "ua_5",
+          name: "Élévations latérales poulie basse (unilatéral)",
+          targetReps: "12–15 reps",
+          restSec: 60,
+          restLabel: "1 min 00",
+          sets: 4,
+          note: "Poulie à hauteur de poignet, pas d'élan du buste."
+        },
+        {
+          id: "ua_6",
+          name: "Extension triceps poulie haute",
+          targetReps: "10–12 reps",
+          restSec: 75,
+          restLabel: "1 min 15",
+          sets: 3,
+          note: "Coudes fixes le long du corps."
+        },
+        {
+          id: "ua_7",
+          name: "Curl incliné haltères",
+          targetReps: "10–12 reps",
+          restSec: 75,
+          restLabel: "1 min 15",
+          sets: 3,
+          note: "Banc à 45–60°, étirement complet du biceps en bas."
+        }
+      ]
+    },
+    lowerA: {
+      title: "Séance 2 — Lower A",
+      subtitle: "Dominante Quadriceps & Abdos • ~55 min",
+      exercises: [
+        {
+          id: "la_1",
+          name: "Presse à cuisses (Leg Press)",
+          targetReps: "8–10 reps",
+          restSec: 150,
+          restLabel: "2 min 30",
+          sets: 4,
+          note: "Pieds placés plutôt bas, descente profonde sans décoller les lombaires."
+        },
+        {
+          id: "la_2",
+          name: "Fentes (marchées ou bulgares) haltères",
+          targetReps: "10 / jambe",
+          restSec: 120,
+          restLabel: "2 min 00",
+          sets: 3,
+          note: "Pousse fort dans le talon avant."
+        },
+        {
+          id: "la_3",
+          name: "Leg Extension",
+          targetReps: "12–15 reps",
+          restSec: 75,
+          restLabel: "1 min 15",
+          sets: 3,
+          note: "Contraction marquée en haut, descente freinée sur 2–3s."
+        },
+        {
+          id: "la_4",
+          name: "Leg Curl (assis ou allongé)",
+          targetReps: "10–12 reps",
+          restSec: 90,
+          restLabel: "1 min 30",
+          sets: 3,
+          note: "Pointes de pieds tirées vers toi."
+        },
+        {
+          id: "la_5",
+          name: "Machine à mollets assis",
+          targetReps: "12–15 reps",
+          restSec: 60,
+          restLabel: "1 min 00",
+          sets: 4,
+          note: "Pause de 2 secondes en bas pour supprimer le rebond."
+        },
+        {
+          id: "la_6",
+          name: "Machine à crunch (Abdos)",
+          targetReps: "12–15 reps",
+          restSec: 60,
+          restLabel: "1 min 00",
+          sets: 3,
+          note: "Enroule le buste sans tirer avec les bras."
+        }
+      ]
+    },
+    upperB: {
+      title: "Séance 3 — Upper B",
+      subtitle: "Volume, Dos & Bras • ~55 min",
+      exercises: [
+        {
+          id: "ub_1",
+          name: "Tractions (pronation ou neutre)",
+          targetReps: "Max (obj. 8–10)",
+          restSec: 150,
+          restLabel: "2 min 30",
+          sets: 4,
+          note: "Complète avec 2–3 négatives lentes si tu bloques à 5–6 reps."
+        },
+        {
+          id: "ub_2",
+          name: "Machine développé épaules (Shoulder Press)",
+          targetReps: "8–10 reps",
+          restSec: 120,
+          restLabel: "2 min 00",
+          sets: 4,
+          note: "Dos bien plaqué, abdos gainés."
+        },
+        {
+          id: "ub_3",
+          name: "Pec Fly machine",
+          targetReps: "12–15 reps",
+          restSec: 90,
+          restLabel: "1 min 30",
+          sets: 3,
+          note: "Coudes légèrement fléchis, rapproche les coudes plutôt que les mains."
+        },
+        {
+          id: "ub_4",
+          name: "Tirage unilatéral machine (Low Row)",
+          targetReps: "10–12 / bras",
+          restSec: 90,
+          restLabel: "1 min 30",
+          sets: 3,
+          note: "Poitrine calée contre le coussin, tire le coude vers la hanche."
+        },
+        {
+          id: "ub_5",
+          name: "Oiseau à la machine (Pec Fly inversé)",
+          targetReps: "12–15 reps",
+          restSec: 60,
+          restLabel: "1 min 00",
+          sets: 3,
+          note: "Cible l'arrière d'épaule sans serrer excessivement les omoplates."
+        },
+        {
+          id: "ub_6",
+          name: "Curl marteau haltères",
+          targetReps: "10–12 reps",
+          restSec: 75,
+          restLabel: "1 min 15",
+          sets: 3,
+          note: "Prise neutre, mouvement strict sans balancer."
+        },
+        {
+          id: "ub_7",
+          name: "Machine à dips (Triceps)",
+          targetReps: "10–12 reps",
+          restSec: 75,
+          restLabel: "1 min 15",
+          sets: 3,
+          note: "Buste droit et coudes proches du corps."
+        }
+      ]
+    },
+    lowerB: {
+      title: "Séance 4 — Lower B",
+      subtitle: "Chaîne Postérieure & Cardio • ~50 min + 25 min",
+      exercises: [
+        {
+          id: "lb_1",
+          name: "Machine à lombaires (Back Extension)",
+          targetReps: "10–12 reps",
+          restSec: 105,
+          restLabel: "1 min 45",
+          sets: 4,
+          note: "Haut du dos légèrement arrondi, contracte fort fessiers/ischios."
+        },
+        {
+          id: "lb_2",
+          name: "Hack Squat",
+          targetReps: "8–10 reps",
+          restSec: 120,
+          restLabel: "2 min 00",
+          sets: 3,
+          note: "Amplitude complète, descente contrôlée."
+        },
+        {
+          id: "lb_3",
+          name: "Leg Curl assis",
+          targetReps: "12–15 reps",
+          restSec: 75,
+          restLabel: "1 min 15",
+          sets: 3,
+          note: "Maintiens le coussin de cuisses bien verrouillé."
+        },
+        {
+          id: "lb_4",
+          name: "Adducteurs à la machine",
+          targetReps: "12–15 reps",
+          restSec: 60,
+          restLabel: "1 min 00",
+          sets: 3,
+          note: "Amplitude confortable, contrôle le retour."
+        },
+        {
+          id: "lb_5",
+          name: "Chaise romaine (relevés de jambes tendues)",
+          targetReps: "12–15 reps",
+          restSec: 60,
+          restLabel: "1 min 00",
+          sets: 3,
+          note: "Enroule le bassin sur la fin du mouvement, contrôle la descente."
+        }
+      ],
+      cardio: {
+        id: "lb_cardio",
+        name: "Finisher : Marche inclinée",
+        detail: "20 à 25 min • Pente 12–15 % • 5–5,5 km/h • Sans les mains"
+      }
+    }
+  };
+
+  const STORAGE_KEY = "muscu_tracker_v1";
+  let state = loadState();
+  let currentSession = state.activeTab || "upperA";
+
+  // Timer variables
+  let timerDefault = 90;
+  let timerRemaining = 90;
+  let timerInterval = null;
+  let timerRunning = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { activeTab: "upperA", logs: {} };
+  }
+
+  function saveState() {
+    state.activeTab = currentSession;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function getSetData(exoId, setIdx) {
+    if (!state.logs[exoId]) state.logs[exoId] = [];
+    if (!state.logs[exoId][setIdx]) {
+      state.logs[exoId][setIdx] = { weight: "", reps: "", done: false };
+    }
+    return state.logs[exoId][setIdx];
+  }
+
+  function switchSession(sessionKey) {
+    currentSession = sessionKey;
+    saveState();
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.session === sessionKey);
+    });
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updateField(exoId, setIdx, field, value) {
+    const data = getSetData(exoId, setIdx);
+    data[field] = value;
+    saveState();
+  }
+
+  function toggleSetDone(exoId, setIdx, restSec) {
+    const data = getSetData(exoId, setIdx);
+    data.done = !data.done;
+    saveState();
+    render();
+
+    if (data.done && restSec) {
+      startRestTimer(restSec);
+    }
+  }
+
+  function toggleCardioDone(cardioId) {
+    if (!state.logs[cardioId]) state.logs[cardioId] = { done: false };
+    state.logs[cardioId].done = !state.logs[cardioId].done;
+    saveState();
+    render();
+  }
+
+  function render() {
+    const session = PROGRAM[currentSession];
+    const app = document.getElementById("app");
+
+    let totalSets = 0;
+    let completedSets = 0;
+
+    session.exercises.forEach(exo => {
+      for (let i = 0; i < exo.sets; i++) {
+        totalSets++;
+        if (getSetData(exo.id, i).done) completedSets++;
+      }
+    });
+
+    if (session.cardio) {
+      totalSets++;
+      if (state.logs[session.cardio.id]?.done) completedSets++;
+    }
+
+    const allDone = totalSets > 0 && completedSets === totalSets;
+
+    let html = `
+      <div class="session-banner">
+        <div>
+          <div class="session-title">${session.title}</div>
+          <div class="session-sub">${session.subtitle}</div>
+        </div>
+        <div class="progress-pill ${allDone ? "done" : ""}">
+          ${completedSets} / ${totalSets} séries
+        </div>
+      </div>
+    `;
+
+    session.exercises.forEach(exo => {
+      let exoCompletedCount = 0;
+      for (let i = 0; i < exo.sets; i++) {
+        if (getSetData(exo.id, i).done) exoCompletedCount++;
+      }
+      const exoFinished = exoCompletedCount === exo.sets;
+
+      html += `
+        <div class="exercise-card ${exoFinished ? "completed" : ""}">
+          <div class="exo-header">
+            <div>
+              <div class="exo-name">${exo.name}</div>
+              <div class="exo-meta">
+                <span class="badge">${exo.sets} séries • ${exo.targetReps}</span>
+                <span class="badge rest" onclick="startRestTimer(${exo.restSec})" title="Lancer le chrono">⏱ ${exo.restLabel}</span>
+              </div>
+            </div>
+          </div>
+          ${exo.note ? `<div class="exo-note">${exo.note}</div>` : ""}
+          <table class="sets-table">
+            <thead>
+              <tr>
+                <th>Série</th>
+                <th>Charge (kg)</th>
+                <th>Reps</th>
+                <th>Validé</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      for (let i = 0; i < exo.sets; i++) {
+        const setData = getSetData(exo.id, i);
+        html += `
+          <tr class="${setData.done ? "row-done" : ""}">
+            <td class="set-num">#${i + 1}</td>
+            <td>
+              <input
+                class="input-box"
+                type="text"
+                inputmode="decimal"
+                placeholder="kg"
+                value="${escapeHtml(setData.weight)}"
+                oninput="updateField('${exo.id}', ${i}, 'weight', this.value)"
+              />
+            </td>
+            <td>
+              <input
+                class="input-box"
+                type="text"
+                inputmode="numeric"
+                placeholder="reps"
+                value="${escapeHtml(setData.reps)}"
+                oninput="updateField('${exo.id}', ${i}, 'reps', this.value)"
+              />
+            </td>
+            <td>
+              <div class="check-wrap ${setData.done ? "checked" : ""}" onclick="toggleSetDone('${exo.id}', ${i}, ${exo.restSec})">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    if (session.cardio) {
+      const cardioDone = !!state.logs[session.cardio.id]?.done;
+      html += `
+        <div class="cardio-card">
+          <div>
+            <div class="exo-name">${session.cardio.name}</div>
+            <div class="session-sub" style="margin-top:4px;">${session.cardio.detail}</div>
+          </div>
+          <div class="check-wrap ${cardioDone ? "checked" : ""}" onclick="toggleCardioDone('${session.cardio.id}')">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+        </div>
+      `;
+    }
+
+    app.innerHTML = html;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  // Timer functions
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function updateTimerUI() {
+    const bar = document.getElementById("timerBar");
+    const display = document.getElementById("timerDisplay");
+    const label = document.getElementById("timerLabel");
+    const btn = document.getElementById("timerToggleBtn");
+
+    display.textContent = formatTime(timerRemaining);
+
+    if (timerRemaining === 0) {
+      bar.classList.remove("running");
+      bar.classList.add("finished");
+      label.textContent = "Repos terminé !";
+      btn.textContent = "Start";
+    } else if (timerRunning) {
+      bar.classList.add("running");
+      bar.classList.remove("finished");
+      label.textContent = "Repos en cours...";
+      btn.textContent = "Pause";
+    } else {
+      bar.classList.remove("running", "finished");
+      label.textContent = "Chrono repos";
+      btn.textContent = "Start";
+    }
+  }
+
+  function startRestTimer(seconds) {
+    clearInterval(timerInterval);
+    timerDefault = seconds;
+    timerRemaining = seconds;
+    timerRunning = true;
+    updateTimerUI();
+
+    timerInterval = setInterval(() => {
+      if (timerRemaining > 0) {
+        timerRemaining--;
+        updateTimerUI();
+        if (timerRemaining === 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          updateTimerUI();
+          playBeep();
+        }
+      }
+    }, 1000);
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      updateTimerUI();
+    } else {
+      if (timerRemaining === 0) timerRemaining = timerDefault;
+      startRestTimer(timerRemaining);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerRemaining = timerDefault;
+    updateTimerUI();
+  }
+
+  function adjustTimer(delta) {
+    timerRemaining = Math.max(0, timerRemaining + delta);
+    if (!timerRunning) timerDefault = timerRemaining || 60;
+    updateTimerUI();
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.45);
+    } catch (e) {}
+  }
+
+  // Modal Reset
+  function openResetModal() {
+    document.getElementById("resetModal").classList.add("open");
+  }
+
+  function closeResetModal() {
+    document.getElementById("resetModal").classList.remove("open");
+  }
+
+  function confirmResetSession() {
+    const session = PROGRAM[currentSession];
+    session.exercises.forEach(exo => {
+      for (let i = 0; i < exo.sets; i++) {
+        const data = getSetData(exo.id, i);
+        data.done = false;
+      }
+    });
+    if (session.cardio && state.logs[session.cardio.id]) {
+      state.logs[session.cardio.id].done = false;
+    }
+    saveState();
+    closeResetModal();
+    render();
+  }
+
+  // Init
+  switchSession(currentSession);
+  updateTimerUI();
+</script>
+</body>
+</html>
